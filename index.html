@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lucho Shop - Tienda de Ropa</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  
+  <main id="login-container" class="container">
+    <h1>Iniciar sesión</h1>
+    <form id="login-form" aria-label="Formulario de inicio de sesión">
+      <label for="usuario">Usuario:</label>
+      <input type="text" id="usuario" name="usuario" autocomplete="username" required />
+
+      <label for="password">Contraseña:</label>
+      <input type="password" id="password" name="password" autocomplete="current-password" required />
+
+      <button id="btn-login" type="submit">Entrar</button>
+      <p id="login-error" aria-live="polite" style="color: red;"></p>
+    </form>
+  </main>
+
+  
+  <main id="shop-container" class="container hidden" aria-live="polite">
+    <header>
+      <h1>Lucho Shop</h1>
+      <p id="user-welcome"></p>
+      <button id="btn-logout" aria-label="Cerrar sesión">Cerrar sesión</button>
+      <button id="carrito" aria-label="Ver carrito de compras">
+        🛒 <span id="cantidad-carrito">0</span> productos - $<span id="total-carrito">0</span>
+      </button>
+    </header>
+
+    <section id="productos-container" aria-label="Lista de productos">
+      
+    </section>
+
+    <button id="btn-finalizar-compra" disabled>Finalizar compra</button>
+  </main>
+
+  
+  <div id="modal-carrito" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="titulo-carrito" style="display:none;">
+    <div class="modal-content">
+      <button class="modal-close" aria-label="Cerrar ventana carrito">&times;</button>
+      <h2 id="titulo-carrito">Tu carrito</h2>
+      <div id="lista-carrito">
+        
+      </div>
+      <p id="total-final">Total: $0</p>
+    </div>
+  </div>
+
+  
+  <div id="modal-pago" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="titulo-pago" style="display:none;">
+    <div class="modal-content">
+      <button class="modal-close" aria-label="Cerrar ventana de pago">&times;</button>
+      <h2 id="titulo-pago">Pago con Tarjeta</h2>
+      <form id="form-pago" aria-label="Formulario de pago con tarjeta">
+        <label for="tarjeta">Número de tarjeta:</label>
+        <input type="text" id="tarjeta" name="tarjeta" placeholder="1234123412341234" maxlength="16" autocomplete="cc-number" required />
+
+        <label for="fecha">Fecha de vencimiento (MM/AA):</label>
+        <input type="text" id="fecha" name="fecha" placeholder="MM/AA" maxlength="5" autocomplete="cc-exp" required />
+
+        <label for="cvv">CVV:</label>
+        <input type="password" id="cvv" name="cvv" placeholder="123" maxlength="3" autocomplete="cc-csc" required />
+
+        <p id="pago-error" aria-live="polite" style="color: red;"></p>
+
+        <button id="btn-pagar" type="submit">Pagar</button>
+      </form>
+    </div>
+  </div>
+
+  
+  <div id="modal-confirmacion" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="titulo-confirmacion" style="display:none;">
+    <div class="modal-content">
+      <button class="modal-close" aria-label="Cerrar ventana de confirmación">&times;</button>
+      <h2 id="titulo-confirmacion">¡Gracias por tu compra! 🛍</h2>
+      <p>Tu pedido se procesó correctamente.</p>
+    </div>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>
