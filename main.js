@@ -1,9 +1,5 @@
-// Credenciales ficticias para login
-const usuarioValido = "lucho";
-const passwordValido = "1234";
 
-// Productos (simulados con JSON)
-const productosJSON = [
+const productos = [
   { id: 1, nombre: "Remera Negra", precio: 3500, descripcion: "Remera de algodón 100% con diseño clásico.", imagen: "img/remera-negra.jpg" },
   { id: 2, nombre: "Buzo Hoodie", precio: 7800, descripcion: "Buzo con capucha, ideal para invierno.", imagen: "img/buzo-hoodie.jpg" },
   { id: 3, nombre: "Pantalón Cargo", precio: 9200, descripcion: "Pantalón cómodo y resistente para uso diario.", imagen: "img/pantalon-cargo.jpg" },
@@ -12,215 +8,124 @@ const productosJSON = [
   { id: 6, nombre: "Zapatillas Blancas", precio: 15000, descripcion: "Zapatillas blancas cómodas y modernas.", imagen: "img/zapato-blanco.jpg" }
 ];
 
-// Variables para carrito y usuario
+
+const usuarios = [
+  { "usuario": "lucho", "contraseña": "1234" },
+  { "usuario": "raul", "contraseña": "5678" },
+  { "usuario": "pedro", "contraseña": "9101" }
+];
+
+
 let carrito = [];
 let total = 0;
 
-// DOM Elements
+
 const loginContainer = document.getElementById("login-container");
 const shopContainer = document.getElementById("shop-container");
 const usuarioInput = document.getElementById("usuario");
 const passwordInput = document.getElementById("password");
 const loginError = document.getElementById("login-error");
 const userWelcome = document.getElementById("user-welcome");
-const carritoCantidad = document.getElementById("cantidad-carrito");
-const carritoTotal = document.getElementById("total-carrito");
-const productosContainer = document.getElementById("productos-container");
-const modalCarrito = document.getElementById("modal-carrito");
-const modalPago = document.getElementById("modal-pago");
-const modalConfirmacion = document.getElementById("modal-confirmacion");
-const listaCarrito = document.getElementById("lista-carrito");
-const totalFinal = document.getElementById("total-final");
-const pagoError = document.getElementById("pago-error");
-const btnFinalizarCompra = document.getElementById("btn-finalizar-compra");
 const btnLogin = document.getElementById("btn-login");
 const btnLogout = document.getElementById("btn-logout");
+const btnFinalizarCompra = document.getElementById("btn-finalizar-compra");
+const modalPago = document.getElementById("modal-pago");
+const pagoError = document.getElementById("pago-error");
 const formPago = document.getElementById("form-pago");
 
-// --------------------- ESTADO INICIAL LIMPIO ---------------------
 
-// Forzar modales cerrados y formulario reseteado al inicio
-function inicializarEstado() {
-  modalPago.setAttribute("aria-hidden", "true");
-  modalPago.style.display = "none";
-
-  modalConfirmacion.setAttribute("aria-hidden", "true");
-  modalConfirmacion.style.display = "none";
-
-  modalCarrito.setAttribute("aria-hidden", "true");
-  modalCarrito.style.display = "none";
-
-  formPago.reset();
+function mostrarTienda() {
+  loginContainer.classList.add("hidden");
+  shopContainer.classList.remove("hidden");
 }
 
-// Ejecutar al cargar la página
-window.addEventListener('load', () => {
-  inicializarEstado();
-  cargarCarritoDeStorage();
-  actualizarCarritoUI();
-  // Mostrar login y ocultar tienda
-  loginContainer.classList.remove("hidden");
-  shopContainer.classList.add("hidden");
-  loginError.textContent = "";
-});
 
-// --------------------- FUNCIONES ---------------------
-
-// Validación y login
-btnLogin.addEventListener("click", e => {
+btnLogin.addEventListener("click", (e) => {
   e.preventDefault();
-  const usuario = usuarioInput.value.trim();
-  const password = passwordInput.value.trim();
 
-  if (!usuario || !password) {
-    loginError.textContent = "Por favor completa ambos campos.";
-    return;
-  }
+  const usuario = usuarioInput.value;
+  const password = passwordInput.value;
 
-  if (usuario === usuarioValido && password === passwordValido) {
+ 
+  const usuarioValido = usuarios.find(u => u.usuario === usuario && u.contraseña === password);
+
+  if (usuarioValido) {
     loginError.textContent = "";
-    iniciarSesion(usuario);
+    userWelcome.textContent = `Bienvenido, ${usuario}!`;
+    mostrarTienda();
+    mostrarProductos();
   } else {
     loginError.textContent = "Usuario o contraseña incorrectos.";
   }
 });
 
+
 btnLogout.addEventListener("click", () => {
-  cerrarSesion();
-});
-
-function iniciarSesion(usuario) {
-  loginContainer.classList.add("hidden");
-  shopContainer.classList.remove("hidden");
-  userWelcome.textContent = `Bienvenido, ${usuario}!`;
-  cargarProductos();
-
-  // Cargar carrito desde storage y actualizar UI
-  cargarCarritoDeStorage();
-  actualizarCarritoUI();
-
-  // Asegurar que no haya modales abiertos
-  inicializarEstado();
-}
-
-function cerrarSesion() {
+  loginContainer.classList.remove("hidden");
+  shopContainer.classList.add("hidden");
+  usuarioInput.value = "";
+  passwordInput.value = "";
+  userWelcome.textContent = "";
   carrito = [];
   total = 0;
   actualizarCarritoUI();
-  guardarCarritoEnStorage();
-  shopContainer.classList.add("hidden");
-  loginContainer.classList.remove("hidden");
-  usuarioInput.value = "";
-  passwordInput.value = "";
-  loginError.textContent = "";
-}
+});
 
-// Cargar productos y mostrarlos
-function cargarProductos() {
-  productosContainer.innerHTML = "";
-  productosJSON.forEach(prod => {
-    const card = document.createElement("div");
-    card.classList.add("card");
-    card.tabIndex = 0;
-    card.innerHTML = `
-      <img src="${prod.imagen}" alt="${prod.nombre}" />
-      <h2>${prod.nombre}</h2>
-      <p class="price">$${prod.precio}</p>
-      <p class="description">${prod.descripcion}</p>
-      <button aria-label="Agregar ${prod.nombre} al carrito" data-id="${prod.id}">Agregar al carrito</button>
+
+function mostrarProductos() {
+  const productosContainer = document.getElementById("productos-container");
+  productosContainer.innerHTML = ""; 
+
+  productos.forEach((producto) => {
+    const div = document.createElement("div");
+    div.classList.add("card"); 
+
+    div.innerHTML = `
+      <img src="${producto.imagen}" alt="${producto.nombre}" />
+      <h2>${producto.nombre}</h2>
+      <p class="description">${producto.descripcion}</p>
+      <p class="price">$${producto.precio}</p>
+      <button onclick="agregarAlCarrito(${producto.id})">Agregar al carrito</button>
     `;
-    productosContainer.appendChild(card);
-  });
 
-  // Agregar evento a los botones de agregar
-  productosContainer.querySelectorAll("button").forEach(btn => {
-    btn.addEventListener("click", e => {
-      const id = Number(e.target.dataset.id);
-      agregarAlCarrito(id);
-    });
+    productosContainer.appendChild(div);
   });
 }
 
-// Agregar producto al carrito
-function agregarAlCarrito(idProducto) {
-  const producto = productosJSON.find(p => p.id === idProducto);
+
+function agregarAlCarrito(id) {
+  const producto = productos.find(p => p.id === id);
   carrito.push(producto);
   total += producto.precio;
   actualizarCarritoUI();
-  guardarCarritoEnStorage();
 }
 
-// Actualizar carrito UI
+
 function actualizarCarritoUI() {
+  const carritoCantidad = document.getElementById("cantidad-carrito");
+  const carritoTotal = document.getElementById("total-carrito");
   carritoCantidad.textContent = carrito.length;
-  carritoTotal.textContent = total;
+  carritoTotal.textContent = `$${total}`;
   btnFinalizarCompra.disabled = carrito.length === 0;
 }
 
-// Abrir modal carrito
-document.getElementById("carrito").addEventListener("click", abrirCarrito);
-modalCarrito.querySelector(".modal-close").addEventListener("click", cerrarCarrito);
-
-function abrirCarrito() {
-  listaCarrito.innerHTML = "";
-  if (carrito.length === 0) {
-    listaCarrito.innerHTML = "<p>Tu carrito está vacío.</p>";
-  } else {
-    carrito.forEach((item, idx) => {
-      const p = document.createElement("p");
-      p.textContent = `${item.nombre} - $${item.precio}`;
-      // Botón eliminar
-      const btnEliminar = document.createElement("button");
-      btnEliminar.textContent = "❌";
-      btnEliminar.setAttribute("aria-label", `Eliminar ${item.nombre} del carrito`);
-      btnEliminar.addEventListener("click", () => eliminarDelCarrito(idx));
-      p.appendChild(btnEliminar);
-      listaCarrito.appendChild(p);
-    });
-  }
-
-  totalFinal.textContent = `Total: $${total}`;
-  modalCarrito.setAttribute("aria-hidden", "false");
-  modalCarrito.style.display = "flex";
-}
-
-function cerrarCarrito() {
-  modalCarrito.setAttribute("aria-hidden", "true");
-  modalCarrito.style.display = "none";
-}
-
-// Eliminar producto del carrito
-function eliminarDelCarrito(indice) {
-  total -= carrito[indice].precio;
-  carrito.splice(indice, 1);
-  actualizarCarritoUI();
-  abrirCarrito();
-  guardarCarritoEnStorage();
-}
-
-// ------------------ PAGO ------------------
 
 btnFinalizarCompra.addEventListener("click", () => {
-  cerrarCarrito();
-  abrirPago();
+  abrirModalPago();
 });
 
-modalPago.querySelector(".modal-close").addEventListener("click", cerrarPago);
 
-function abrirPago() {
-  pagoError.textContent = "";
-  formPago.reset();
-  modalPago.setAttribute("aria-hidden", "false");
-  modalPago.style.display = "flex";
+function abrirModalPago() {
+  modalPago.style.display = "block";
 }
 
-function cerrarPago() {
-  modalPago.setAttribute("aria-hidden", "true");
+
+function cerrarModalPago() {
   modalPago.style.display = "none";
 }
 
-// Validación y envío del formulario de pago
-formPago.addEventListener("submit", e => {
+
+formPago.addEventListener("submit", (e) => {
   e.preventDefault();
   pagoError.textContent = "";
 
@@ -228,7 +133,7 @@ formPago.addEventListener("submit", e => {
   const fecha = formPago.fecha.value.trim();
   const cvv = formPago.cvv.value.trim();
 
-  // Validaciones simples con regex
+ 
   const tarjetaValida = /^\d{16}$/.test(tarjeta);
   const fechaValida = /^(0[1-9]|1[0-2])\/\d{2}$/.test(fecha);
   const cvvValido = /^\d{3}$/.test(cvv);
@@ -251,49 +156,62 @@ formPago.addEventListener("submit", e => {
   procesarPago();
 });
 
+
 function procesarPago() {
   carrito = [];
   total = 0;
   actualizarCarritoUI();
-  guardarCarritoEnStorage();
-  cerrarPago();
-  abrirConfirmacion();
+  cerrarModalPago();
+  Swal.fire({
+    icon: 'success',
+    title: '¡Compra realizada con éxito!',
+    text: 'Gracias por tu compra 🛍️',
+    confirmButtonColor: '#0a74da'
+  });
 }
 
-// ------------------- MODAL CONFIRMACIÓN --------------------
 
-modalConfirmacion.querySelector(".modal-close").addEventListener("click", cerrarConfirmacion);
+window.addEventListener("load", () => {
+  loginContainer.classList.remove("hidden");
+  shopContainer.classList.add("hidden");
+  loginError.textContent = "";
+});
 
-function abrirConfirmacion() {
-  modalConfirmacion.setAttribute("aria-hidden", "false");
-  modalConfirmacion.style.display = "flex";
-}
 
-function cerrarConfirmacion() {
-  modalConfirmacion.setAttribute("aria-hidden", "true");
-  modalConfirmacion.style.display = "none";
-}
+const btnCarrito = document.getElementById("carrito");
+const modalCarrito = document.getElementById("modal-carrito");
+const listaCarrito = document.getElementById("lista-carrito");
+const totalFinal = document.getElementById("total-final");
 
-// ------------- LOCALSTORAGE (persistencia) -----------------
 
-function guardarCarritoEnStorage() {
-  localStorage.setItem("carrito", JSON.stringify(carrito));
-  localStorage.setItem("total", total.toString());
-}
+btnCarrito.addEventListener("click", () => {
+  listaCarrito.innerHTML = "";
 
-function cargarCarritoDeStorage() {
-  const carritoStorage = localStorage.getItem("carrito");
-  const totalStorage = localStorage.getItem("total");
+  carrito.forEach((producto, index) => {
+    const item = document.createElement("p");
+    item.innerHTML = `
+      ${producto.nombre} - $${producto.precio}
+      <button onclick="eliminarDelCarrito(${index})">Eliminar</button>
+    `;
+    listaCarrito.appendChild(item);
+  });
 
-  if (carritoStorage) {
-    carrito = JSON.parse(carritoStorage);
-  } else {
-    carrito = [];
-  }
+  totalFinal.textContent = `Total: $${total}`;
+  modalCarrito.style.display = "flex";
+});
 
-  if (totalStorage) {
-    total = Number(totalStorage);
-  } else {
-    total = 0;
-  }
+
+document.querySelectorAll(".modal-close").forEach(btn => {
+  btn.addEventListener("click", () => {
+    modalCarrito.style.display = "none";
+  });
+});
+
+
+function eliminarDelCarrito(index) {
+  total -= carrito[index].precio;
+  carrito.splice(index, 1);
+  actualizarCarritoUI();
+ 
+  btnCarrito.click();
 }
